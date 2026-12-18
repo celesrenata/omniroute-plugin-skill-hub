@@ -1,0 +1,23 @@
+diff --git a/src/lib/db/compressionCombos.ts b/src/lib/db/compressionCombos.ts
+index da3ae3805..1c21bd38c 100644
+--- a/src/lib/db/compressionCombos.ts
++++ b/src/lib/db/compressionCombos.ts
+@@ -129,7 +129,10 @@ function upgradeLegacySeededDefaultCompressionCombo(): void {
+   );
+ }
+ 
++let compressionComboTablesEnsured = false;
++
+ function ensureCompressionComboTables(): void {
++  if (compressionComboTablesEnsured) return;
+   const db = getDbInstance();
+   db.exec(`
+     CREATE TABLE IF NOT EXISTS compression_combos (
+@@ -178,6 +181,7 @@ function ensureCompressionComboTables(): void {
+     1
+   );
+   upgradeLegacySeededDefaultCompressionCombo();
++  compressionComboTablesEnsured = true;
+ }
+ 
+ function rowToCompressionCombo(row: unknown): CompressionCombo | null {
