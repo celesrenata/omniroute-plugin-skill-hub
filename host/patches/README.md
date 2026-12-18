@@ -69,16 +69,35 @@ conflict. Two files carry local fixes over the raw fork state:
   error); logger calls use proper `{ error }` meta instead of a bare string.
 - `src/lib/scripts/scriptVault.ts` — logger calls use `{ error }` meta.
 
-## Migrations (renumbered)
+## Migrations (namespaced — never collide with upstream)
 
-| This package | Fork original | Vanilla collision |
+The plugin schema lives in `src/lib/db/plugin-migrations/`, renumbered within
+its own namespace, and is registered via the host's namespaced-migration
+extension point (`OMNIROUTE_EXTRA_MIGRATIONS_DIRS`):
+
+| This package | Fork original | Recorded version |
 |---|---|---|
-| `213_script_vault_schema.sql` | 197 | vanilla 197 = proxy_subscription_core_config |
-| `214_skill_hub_durable.sql` | 204 | vanilla 204 = llmlingua_service |
-| `215_skill_snapshots.sql` | 205 | vanilla 205 = api_key_codex_service_mode |
+| `plugin-migrations/001_script_vault_schema.sql` | 197 | `skillhub-001` |
+| `plugin-migrations/002_skill_hub_durable.sql` | 204 | `skillhub-002` |
+| `plugin-migrations/003_skill_snapshots.sql` | 205 | `skillhub-003` |
 
-Copy into host `src/lib/db/migrations/`. The migration runner picks them up
-by filename order.
+**Do NOT copy these into the host's `src/lib/db/migrations/`** — that directory
+owns the bare numeric namespace upstream keeps appending to, and a bare
+`213_*.sql` there would collide with the next upstream migration and throw at
+boot. Instead, register the directory with the host:
+
+```
+OMNIROUTE_EXTRA_MIGRATIONS_DIRS=skillhub=<host>/src/lib/db/plugin-migrations
+```
+
+The runner records each file as `skillhub-NNN` in `_omniroute_migrations`, so
+the plugin schema can never fight an upstream numeric slot. See the host's
+`src/lib/db/migrationRunner/extraDirs.ts` (vanilla v3.8.52+) and
+`tests/unit/db-plugin-migrations-namespaced.test.ts`. The image build copies
+`src/lib/db/plugin-migrations` → `/app/plugin-migrations` and the Dockerfile /
+k8s manifest set the env var. All three migrations are idempotent
+(`IF NOT EXISTS` / `ON CONFLICT`), so re-applying under the namespace on an
+existing DB is a no-op.
 
 ## Dashboard page
 
