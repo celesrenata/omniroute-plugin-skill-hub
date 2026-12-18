@@ -92,3 +92,22 @@ Applied to the `feat/beta-atomic-topology` worktree (vanilla v3.8.52 base):
 all 9 remaining patches applied clean; the 2 replacement files + minimal
 server.ts seam hand-merged; `typecheck:core` clean after fixes; see the
 integration commit in the beta worktree.
+
+## Validation record v2 (2026-12-18, beta integration complete)
+
+Applied to the `feat/beta-atomic-topology` worktree (commit 20b2ac076):
+- All 9 seam patches applied clean; 2 merged files + requireManagementAuth.ts
+  (acceptSkillsScope) + minimal server.ts registration seam hand-merged.
+- Lint fixes over raw fork state: scriptVaultTools.ts dead `ownerId`
+  assignments removed; scripts.ts unused path imports removed;
+  scriptVault.ts unused zod import removed; server.ts registration loop
+  typed (no `any` beyond the 3 pre-existing suppressions).
+- Test updates: skills-routes.test.ts (snapshotId assertions),
+  mcp-tool-count-dedup-6854.test.ts (new tool sets),
+  home-provider-topology-live-state.test.ts (window-tick setInterval —
+  pre-existing fork staleness where the Nov-9 ProviderTopology change
+  added a 30s window tick the Oct-12 test regex still forbade).
+- Results: typecheck:core clean; eslint clean; 22 skill-hub tests +
+  40 scope-enforcement tests + 26 MCP tests + 167 skills-suite tests
+  pass; 3425 vitest tests pass; migration smoke 213-215 OK; 16 MCP
+  tools load with correct names.
