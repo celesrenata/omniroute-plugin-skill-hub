@@ -41,7 +41,7 @@ export class ScriptVaultManager {
       // Schema is initialized via migration - no additional setup needed
       log.info("Script vault initialized successfully");
     } catch (error) {
-      log.error("Failed to initialize script vault:", sanitizeErrorMessage(error));
+      log.error("Failed to initialize script vault:", { error: sanitizeErrorMessage(error) });
       throw error;
     }
   }
@@ -95,7 +95,7 @@ export class ScriptVaultManager {
       log.info(`Successfully imported script "${script.name}" version ${script.version}`);
       return script;
     } catch (error) {
-      log.error("Failed to import script from zip:", sanitizeErrorMessage(error));
+      log.error("Failed to import script from zip:", { error: sanitizeErrorMessage(error) });
       throw error;
     }
   }
@@ -108,7 +108,7 @@ export class ScriptVaultManager {
       const script = await getScript(id);
       return script;
     } catch (error) {
-      log.error("Failed to get script by ID:", sanitizeErrorMessage(error));
+      log.error("Failed to get script by ID:", { error: sanitizeErrorMessage(error) });
       throw error;
     }
   }
@@ -121,7 +121,7 @@ export class ScriptVaultManager {
       const script = await getScriptByVersion(name, version);
       return script;
     } catch (error) {
-      log.error("Failed to get script by version:", sanitizeErrorMessage(error));
+      log.error("Failed to get script by version:", { error: sanitizeErrorMessage(error) });
       throw error;
     }
   }
@@ -140,7 +140,7 @@ export class ScriptVaultManager {
       const result = await listScripts(options);
       return result;
     } catch (error) {
-      log.error("Failed to list scripts:", sanitizeErrorMessage(error));
+      log.error("Failed to list scripts:", { error: sanitizeErrorMessage(error) });
       throw error;
     }
   }
@@ -153,7 +153,7 @@ export class ScriptVaultManager {
       const results = await searchScripts(query, limit);
       return results;
     } catch (error) {
-      log.error("Failed to search scripts:", sanitizeErrorMessage(error));
+      log.error("Failed to search scripts:", { error: sanitizeErrorMessage(error) });
       throw error;
     }
   }
@@ -169,7 +169,7 @@ export class ScriptVaultManager {
       const updated = await updateScript(id, updates);
       return updated;
     } catch (error) {
-      log.error("Failed to update script:", sanitizeErrorMessage(error));
+      log.error("Failed to update script:", { error: sanitizeErrorMessage(error) });
       throw error;
     }
   }
@@ -182,7 +182,7 @@ export class ScriptVaultManager {
       const deleted = await deleteScript(id);
       return deleted;
     } catch (error) {
-      log.error("Failed to delete script:", sanitizeErrorMessage(error));
+      log.error("Failed to delete script:", { error: sanitizeErrorMessage(error) });
       throw error;
     }
   }
@@ -195,7 +195,7 @@ export class ScriptVaultManager {
       const incremented = await incrementInstallCount(id);
       return incremented;
     } catch (error) {
-      log.error("Failed to increment install count:", sanitizeErrorMessage(error));
+      log.error("Failed to increment install count:", { error: sanitizeErrorMessage(error) });
       throw error;
     }
   }
@@ -251,7 +251,7 @@ export class ScriptVaultManager {
       log.info(`Successfully registered script "${script.name}" version ${script.version}`);
       return script;
     } catch (error) {
-      log.error("Failed to register script:", sanitizeErrorMessage(error));
+      log.error("Failed to register script:", { error: sanitizeErrorMessage(error) });
       throw error;
     }
   }
