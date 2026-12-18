@@ -47,6 +47,7 @@ const ScriptCreateSchema = z.object({
   createdBy: z.string().min(1).max(100),
   tags: z.string().max(200), // Comma-separated tags
   status: z.enum(["active", "deprecated", "archived"]).default("active"),
+  installCount: z.number().int().nonnegative().default(0),
 });
 
 /**
@@ -88,7 +89,7 @@ export function initializeScriptVaultSchema(): void {
     log.info("Script vault schema initialized successfully");
   } catch (error) {
     const errorMessage = sanitizeErrorMessage(error);
-    log.error("Failed to initialize script vault schema:", errorMessage);
+    log.error("Failed to initialize script vault schema", { error: errorMessage });
     throw error;
   }
 }
@@ -148,7 +149,7 @@ export async function createScript(
 
     return result;
   } catch (error) {
-    log.error("Failed to create script:", sanitizeErrorMessage(error));
+    log.error("Failed to create script:", { error: sanitizeErrorMessage(error) });
     throw error;
   }
 }
@@ -170,7 +171,7 @@ export async function getScript(id: string): Promise<Script | null> {
 
     return result || null;
   } catch (error) {
-    log.error("Failed to retrieve script:", sanitizeErrorMessage(error));
+    log.error("Failed to retrieve script:", { error: sanitizeErrorMessage(error) });
     throw error;
   }
 }
@@ -192,7 +193,7 @@ export async function getScriptByVersion(name: string, version: string): Promise
 
     return result || null;
   } catch (error) {
-    log.error("Failed to retrieve script:", sanitizeErrorMessage(error));
+    log.error("Failed to retrieve script:", { error: sanitizeErrorMessage(error) });
     throw error;
   }
 }
@@ -247,7 +248,7 @@ export async function listScripts(
 
     return { scripts, total };
   } catch (error) {
-    log.error("Failed to list scripts:", sanitizeErrorMessage(error));
+    log.error("Failed to list scripts:", { error: sanitizeErrorMessage(error) });
     throw error;
   }
 }
@@ -272,7 +273,7 @@ export async function searchScripts(query: string, limit: number = 20): Promise<
 
     return results;
   } catch (error) {
-    log.error("Failed to search scripts:", sanitizeErrorMessage(error));
+    log.error("Failed to search scripts:", { error: sanitizeErrorMessage(error) });
     throw error;
   }
 }
@@ -312,7 +313,7 @@ export async function updateScript(
 
     return await getScript(id);
   } catch (error) {
-    log.error("Failed to update script:", sanitizeErrorMessage(error));
+    log.error("Failed to update script:", { error: sanitizeErrorMessage(error) });
     throw error;
   }
 }
@@ -334,7 +335,7 @@ export async function deleteScript(id: string): Promise<boolean> {
 
     return result.changes > 0;
   } catch (error) {
-    log.error("Failed to delete script:", sanitizeErrorMessage(error));
+    log.error("Failed to delete script:", { error: sanitizeErrorMessage(error) });
     throw error;
   }
 }
@@ -357,7 +358,7 @@ export async function incrementInstallCount(id: string): Promise<boolean> {
 
     return result.changes > 0;
   } catch (error) {
-    log.error("Failed to increment script install count:", sanitizeErrorMessage(error));
+    log.error("Failed to increment script install count:", { error: sanitizeErrorMessage(error) });
     throw error;
   }
 }

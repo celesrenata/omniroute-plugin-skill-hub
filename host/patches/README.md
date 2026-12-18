@@ -1,54 +1,73 @@
 # Host patches — Skill Hub + Script Vault plugin
 
-These patches apply on top of vanilla v3.8.52. The `server.ts` patch is the
-full fork diff (1055 lines) but only ~30 lines are skill/vault-related —
-the rest is unrelated MCP refactoring from the fork. The **minimal seam** is
-documented below; apply the minimal seam for a clean vanilla base.
+These patches/merges apply on top of vanilla v3.8.52.
+
+## ⚠️ Two seam files are FULL REPLACEMENTS, not patches
+
+`scopeEnforcement.ts` and `managementScopes.ts` ship as complete merged files
+(vanilla v3.8.52 base + the fork's Skill Hub additions). The original fork
+diffs were destructive (they dropped `hasCacheScope` / `buildScopeDenialMessage`
+/ `shouldForceScopeEnforcement` that vanilla v3.8.52 added after the fork
+point). Do NOT apply the raw fork diff — copy these merged files instead:
+
+- `open-sse/mcp-server/scopeEnforcement.ts` — vanilla + `requiresUnconditionalScopeCheck`
+  (write:skills enforced even when the global flag is off) + manage/admin and
+  write:skills→read:skills implication rules. Keeps `shouldForceScopeEnforcement`
+  and `buildScopeDenialMessage` intact.
+- `src/shared/constants/managementScopes.ts` — vanilla + `SKILLS_READ_SCOPE`,
+  `SKILLS_WRITE_SCOPE`, `hasSkillsHubScope()`, `resolveSkillsHubRouteLevel()`.
+  Keeps `hasCacheScope` / cache scopes intact.
 
 ## Minimal seam: MCP tool registration (server.ts)
 
-Add 3 imports + 3 array entries (the ONLY changes needed for tool registration):
+`open-sse_mcp-server_server.ts.minimal.patch` — 3 imports + array entries +
+the registration loop. Apply with `git apply` on a clean vanilla tree.
+
+The registration loop (added before the Plugin Tools section):
 
 ```ts
-// After line 91 (import { agentSkillTools } ...):
-import { catalogTools } from "./tools/catalogTools.ts";
-import { skillDiscoveryTools } from "./tools/skillDiscoveryTools.ts";
-// After line 101 (import { localCorpusTools } ...):
-import { scriptVaultTools } from "./tools/scriptVaultTools.ts";
-
-// In the countUniqueMcpTools call (after agentSkillTools,):
+// catalogTools + skillDiscoveryTools are objects keyed by tool name;
+// scriptVaultTools is an ARRAY of tool definitions.
+const skillHubToolSets: Array<Record<string, any>> = [
   catalogTools,
   skillDiscoveryTools,
-// And after localCorpusTools,:
-  scriptVaultTools,
+  Object.fromEntries(scriptVaultTools.map((t: any) => [t.name, t])),
+];
+skillHubToolSets.forEach((toolSet) => {
+  Object.values(toolSet).forEach((toolDef: any) => {
+    server.registerTool(toolDef.name, { description: toolDef.description, inputSchema: toolDef.inputSchema },
+      withScopeEnforcement(toolDef.name, async (args, extra) => { /* parse → handler → JSON */ }, toolDef.scopes));
+  });
+});
 ```
 
-The tool files themselves ship in this package under
-`open-sse/mcp-server/tools/` — copy them into the host's
-`open-sse/mcp-server/tools/`.
+Also add the three tool sets to `RESERVED_MCP_NAMES` (scriptVaultTools needs
+`Object.keys(...reduce(...))` since it is an array).
 
-## Full seam patches (fork diff, for reference)
+## Remaining seam patches (verified clean on vanilla v3.8.52)
 
-| Patch file | Lines | Skill-related |
-|---|---|---|
-| `open-sse_mcp-server_server.ts.patch` | 1055 | ~30 (registration + audit wiring) |
-| `open-sse_mcp-server_scopeEnforcement.ts.patch` | 93 | write:skills scope enforcement |
-| `open-sse_mcp-server_toolSearch_register.ts.patch` | 43 | tool search registration |
-| `src_shared_constants_managementScopes.ts.patch` | 72 | management scope constants |
-| `src_server_authz_policies_management.ts.patch` | 44 | authz policy for management routes |
-| `src_shared_validation_settingsSchemas.ts.patch` | 157 | skillsEnabled setting |
-| `src_lib_db_settings.ts.patch` | 49 | skillsEnabled DB default |
-| `src_shared_constants_sidebarVisibility_sections.ts.patch` | 45 | sidebar entry |
-| `src_shared_constants_sidebarVisibility_types.ts.patch` | 20 | sidebar type |
-| `src_lib_db_compressionCombos.ts.patch` | 23 | combo DDL fix (unrelated) |
-| `src_lib_db_repositories_sqliteComboRepository.ts.patch` | 22 | combo repo fix (unrelated) |
-| `open-sse_mcp-server_audit.ts.patch` | 10 | audit-log collection tools |
+| Patch file | Purpose |
+|---|---|
+| `open-sse_mcp-server_audit.ts.patch` | audit-log collection tools |
+| `open-sse_mcp-server_toolSearch_register.ts.patch` | tool search registration |
+| `src_server_authz_policies_management.ts.patch` | authz policy for management routes |
+| `src_shared_constants_sidebarVisibility_sections.ts.patch` | sidebar entry |
+| `src_shared_constants_sidebarVisibility_types.ts.patch` | sidebar type |
+| `src_shared_validation_settingsSchemas.ts.patch` | skillsEnabled setting |
+| `src_lib_db_settings.ts.patch` | skillsEnabled DB default |
+| `src_lib_db_compressionCombos.ts.patch` | combo DDL fix (unrelated, verified clean) |
+| `src_lib_db_repositories_sqliteComboRepository.ts.patch` | combo repo fix (unrelated, verified clean) |
 
 ## Files to COPY (fork-only, no seam needed)
 
 All files under `src/` and `open-sse/` in this package are fork-only — copy
 them into the host app at the same paths. No vanilla file at those paths to
-conflict.
+conflict. Two files carry local fixes over the raw fork state:
+
+- `src/lib/db/scripts.ts` — `ScriptCreateSchema` now includes `installCount`
+  (the INSERT referenced `parsed.installCount` which the schema lacked → TS
+  error); logger calls use proper `{ error }` meta instead of a bare string.
+- `src/lib/scripts/scriptVault.ts` — logger calls use `{ error }` meta.
 
 ## Migrations (renumbered)
 
@@ -59,10 +78,17 @@ conflict.
 | `215_skill_snapshots.sql` | 205 | vanilla 205 = api_key_codex_service_mode |
 
 Copy into host `src/lib/db/migrations/`. The migration runner picks them up
-by filename order (213 < 214 < 215 < vanilla 212+).
+by filename order.
 
 ## Dashboard page
 
 `src/app/(dashboard)/dashboard/skill-hub/` — copy into the host app. Vanilla
 has no skill-hub page (it has agent-skills). The sidebar entry comes from the
 `sidebarVisibility` seam patch.
+
+## Validation record (2026-12-18, beta integration)
+
+Applied to the `feat/beta-atomic-topology` worktree (vanilla v3.8.52 base):
+all 9 remaining patches applied clean; the 2 replacement files + minimal
+server.ts seam hand-merged; `typecheck:core` clean after fixes; see the
+integration commit in the beta worktree.
