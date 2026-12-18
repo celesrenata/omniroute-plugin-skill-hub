@@ -7,7 +7,6 @@ import { getDbInstance } from "./core";
 import { logger } from "@omniroute/open-sse/utils/logger.ts";
 import { sanitizeErrorMessage } from "@omniroute/open-sse/utils/error.ts";
 import { z } from "zod";
-import { basename, dirname } from "path";
 import { createHash } from "crypto";
 
 const log = logger("SCRIPTS_DB");

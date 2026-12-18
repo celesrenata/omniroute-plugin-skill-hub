@@ -17,7 +17,6 @@ import {
 } from "@/lib/db/scripts";
 import { logger } from "../../../open-sse/utils/logger.ts";
 import { sanitizeErrorMessage } from "../../../open-sse/utils/error.ts";
-import { z } from "zod";
 
 const log = logger("SCRIPT_VAULT");
 

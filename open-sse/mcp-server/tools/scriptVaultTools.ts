@@ -46,7 +46,6 @@ export const scriptVaultSearch = {
     status?: "active" | "deprecated" | "archived";
   }) => {
     try {
-      const ownerId = await resolveScriptVaultOwnerId();
       const { scripts, total } = await ScriptVaultManager.listScripts({
         query: args.query,
         tags: args.tags || [],
@@ -90,7 +89,6 @@ export const scriptVaultGet = {
     .strict(),
   handler: async (args: { id: string }) => {
     try {
-      const ownerId = await resolveScriptVaultOwnerId();
       const script = await ScriptVaultManager.getScriptById(args.id);
 
       if (!script) {
@@ -133,7 +131,6 @@ export const scriptVaultInstall = {
     .strict(),
   handler: async (args: { id: string; reason?: string }) => {
     try {
-      const ownerId = await resolveScriptVaultOwnerId();
       const incremented = await ScriptVaultManager.incrementInstallCount(args.id);
 
       if (!incremented) {
@@ -173,7 +170,6 @@ export const scriptVaultList = {
     status?: "active" | "deprecated" | "archived";
   }) => {
     try {
-      const ownerId = await resolveScriptVaultOwnerId();
       const { scripts, total } = await ScriptVaultManager.listScripts({
         limit: args.limit || 20,
         offset: args.offset || 0,

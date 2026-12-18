@@ -1,5 +1,5 @@
 diff --git a/open-sse/mcp-server/server.ts b/open-sse/mcp-server/server.ts
-index 182a9165a..877360958 100644
+index 182a9165a..aa286cfa0 100644
 --- a/open-sse/mcp-server/server.ts
 +++ b/open-sse/mcp-server/server.ts
 @@ -89,6 +89,8 @@ import { toRecord } from "./coercions.ts";
@@ -36,17 +36,22 @@ index 182a9165a..877360958 100644
    compressionTools,
  });
  
-@@ -306,6 +312,9 @@ export function createMcpServer(options?: CreateMcpServerOptions): McpServer {
+@@ -306,6 +312,14 @@ export function createMcpServer(options?: CreateMcpServerOptions): McpServer {
      ...MCP_TOOLS.map((t) => t.name),
      ...Object.keys(memoryTools),
      ...Object.keys(skillTools),
 +    ...Object.keys(catalogTools),
 +    ...Object.keys(skillDiscoveryTools),
-+    ...Object.keys(scriptVaultTools.reduce((acc: Record<string, any>, t: any) => { acc[t.name] = t; return acc; }, {})),
++    ...Object.keys(
++      scriptVaultTools.reduce<Record<string, { name: string }>>((acc, t) => {
++        acc[t.name] = t;
++        return acc;
++      }, {})
++    ),
      ...Object.keys(compressionTools),
      ...Object.keys(poolTools),
      ...pluginTools.map((t) => t.name),
-@@ -766,6 +775,43 @@ export function createMcpServer(options?: CreateMcpServerOptions): McpServer {
+@@ -766,6 +780,54 @@ export function createMcpServer(options?: CreateMcpServerOptions): McpServer {
      );
    });
  
@@ -55,13 +60,20 @@ index 182a9165a..877360958 100644
 +  // Same registration pattern as skillTools/agentSkillTools above.
 +  // catalogTools + skillDiscoveryTools are objects keyed by tool name;
 +  // scriptVaultTools is an array of tool definitions.
-+  const skillHubToolSets: Array<Record<string, any>> = [
-+    catalogTools,
-+    skillDiscoveryTools,
-+    Object.fromEntries(scriptVaultTools.map((t: any) => [t.name, t])),
++  type SkillHubToolDef = {
++    name: string;
++    description: string;
++    scopes?: readonly string[];
++    inputSchema: { parse: (v: unknown) => unknown };
++    handler: (args: never, extra?: McpToolExtraLike) => Promise<unknown>;
++  };
++  const skillHubToolSets: Array<Record<string, SkillHubToolDef>> = [
++    catalogTools as unknown as Record<string, SkillHubToolDef>,
++    skillDiscoveryTools as unknown as Record<string, SkillHubToolDef>,
++    Object.fromEntries(scriptVaultTools.map((t) => [t.name, t as unknown as SkillHubToolDef])),
 +  ];
 +  skillHubToolSets.forEach((toolSet) => {
-+    Object.values(toolSet).forEach((toolDef: any) => {
++    Object.values(toolSet).forEach((toolDef) => {
 +      server.registerTool(
 +        toolDef.name,
 +        {
@@ -74,8 +86,12 @@ index 182a9165a..877360958 100644
 +          async (args, extra) => {
 +            try {
 +              const parsedArgs = toolDef.inputSchema.parse(args ?? {});
-+              const result = await toolDef.handler(parsedArgs, extra);
-+              return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }] };
++              const result = await (
++                toolDef.handler as (a: unknown, e?: McpToolExtraLike) => Promise<unknown>
++              )(parsedArgs, extra);
++              return {
++                content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
++              };
 +            } catch (err) {
 +              const msg = toSafeMcpErrorMessage(err, "Skill hub tool execution failed");
 +              return { content: [{ type: "text" as const, text: `Error: ${msg}` }], isError: true };
