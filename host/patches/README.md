@@ -111,3 +111,16 @@ Applied to the `feat/beta-atomic-topology` worktree (commit 20b2ac076):
   40 scope-enforcement tests + 26 MCP tests + 167 skills-suite tests
   pass; 3425 vitest tests pass; migration smoke 213-215 OK; 16 MCP
   tools load with correct names.
+
+## i18n note
+
+The sidebar entry (`sidebarVisibility/sections.ts` patch) uses
+`i18nKey: "skillHub"` with only a `labelFallback`. Add to
+`src/i18n/messages/en.json` under `sidebar`:
+
+```json
+"skillHub": "Skill Hub",
+```
+
+Without it the sidebar logs `MISSING_MESSAGE: sidebar.skillHub (en)`
+(the fork shipped this same gap). Non-en locales fall back to en.
