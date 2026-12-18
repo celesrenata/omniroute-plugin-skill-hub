@@ -1,0 +1,12 @@
+{
+  "name": "@celesrenata/omniroute-plugin-skill-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Skill Hub + Script Vault plugin for OmniRoute — catalog browsing, install/remove/toggle, snapshots, script registry (extracted from fork release/v3.8.52)",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/celesrenata/omniroute-plugin-skill-hub"
+  }
+}

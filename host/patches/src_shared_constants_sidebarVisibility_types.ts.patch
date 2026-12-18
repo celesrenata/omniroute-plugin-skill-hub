@@ -1,0 +1,20 @@
+diff --git a/src/shared/constants/sidebarVisibility/types.ts b/src/shared/constants/sidebarVisibility/types.ts
+index abcf0c280..65eab9d25 100644
+--- a/src/shared/constants/sidebarVisibility/types.ts
++++ b/src/shared/constants/sidebarVisibility/types.ts
+@@ -63,7 +63,6 @@ export const HIDEABLE_SIDEBAR_ITEM_IDS = [
+   "health",
+   "runtime",
+   "resilience-connections",
+-  "resilience-cooldowns",
+   // Costs section
+   "costs-pricing",
+   "costs-budget",
+@@ -84,6 +83,7 @@ export const HIDEABLE_SIDEBAR_ITEM_IDS = [
+   "memory",
+   "skills",
+   "agent-skills",
++  "skill-hub",
+   "chaos-config",
+   "mcp",
+   "a2a",
