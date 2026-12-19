@@ -1,0 +1,19 @@
+{
+  "name": "skill-hub",
+  "version": "0.2.0",
+  "description": "Skill Hub + Script Vault — catalog browsing, install/remove/toggle, durable snapshots, scoped script registry (16 MCP tools). SOURCE-TREE artifact: on the celesrenata fork this ships COMPILED-IN (see builtinExtensions); the runtime entry is a dependency-free status probe. Install on a vanilla build by vendoring src/ + open-sse/ and applying host/patches/.",
+  "author": "celesrenata",
+  "license": "MIT",
+  "main": "index.js",
+  "source": "marketplace",
+  "tags": ["skills", "scripts", "discovery", "mcp"],
+  "requires": {
+    "omniroute": ">=3.8.52",
+    "permissions": []
+  },
+  "hooks": {
+    "onActivate": true,
+    "onDeactivate": true
+  },
+  "enabledByDefault": false
+}
